@@ -1,7 +1,7 @@
 """
-MongoDB Chat App - Masaüstü Sohbet Uygulaması
+MongoDB Chat App - Desktop Chat Application
 Gereksinimler: pip install pymongo
-MongoDB: yerel veya MongoDB Atlas bağlantısı
+MongoDB: local or MongoDB Atlas connection
 """
 
 import tkinter as tk
@@ -47,7 +47,7 @@ class MongoManager:
             self.db = self.client[self.db_name]
             self._ensure_indexes()
             self.connected = True
-            return True, "Bağlantı başarılı"
+            return True, "Connection successful"
         except (ConnectionFailure, ServerSelectionTimeoutError) as e:
             self.connected = False
             return False, str(e)
@@ -118,12 +118,12 @@ class MongoManager:
             self.client.close()
 
 
-# ─── Bağlantı Ekranı ──────────────────────────────────────────────────────────
+# ─── Connection Screen ──────────────────────────────────────────────────────────
 class ConnectDialog(tk.Toplevel):
     def __init__(self, parent):
         super().__init__(parent)
         self.result = None
-        self.title("MongoDB Bağlantısı")
+        self.title("MongoDB Connection")
         self.configure(bg=BG_DARK)
         self.resizable(False, False)
         self.grab_set()
@@ -138,13 +138,13 @@ class ConnectDialog(tk.Toplevel):
         self.geometry(f"{w}x{h}+{x}+{y}")
 
     def _build(self):
-        # Başlık
+        # Header
         hdr = tk.Frame(self, bg=BG_PANEL, pady=20)
         hdr.pack(fill="x")
         tk.Label(hdr, text="⬡", font=("Courier", 28), bg=BG_PANEL, fg=ACCENT).pack()
         tk.Label(hdr, text="Chat App", font=("Helvetica", 18, "bold"),
                  bg=BG_PANEL, fg=TEXT_HEADER).pack()
-        tk.Label(hdr, text="MongoDB ile güçlendirilmiş", font=("Helvetica", 10),
+        tk.Label(hdr, text="Powered by MongoDB", font=("Helvetica", 10),
                  bg=BG_PANEL, fg=TEXT_MUTED).pack()
 
         form = tk.Frame(self, bg=BG_DARK, padx=30, pady=20)
@@ -159,11 +159,11 @@ class ConnectDialog(tk.Toplevel):
             e.pack(fill="x", ipady=6)
             return e
 
-        self.uri_e  = field("MongoDB URI", "mongodb+srv://KULLANICI:SIFRE@cluster0.mongodb.net/?appName=Cluster0")
-        self.db_e   = field("Veritabanı Adı", "chatapp")
-        self.user_e = field("Kullanıcı Adın", "")
+        self.uri_e  = field("MongoDB URI", "mongodb+srv://nowaljin:ae21215926@cluster0.pmcniom.mongodb.net/?appName=Cluster0")
+        self.db_e   = field("Database Name", "chatapp")
+        self.user_e = field("Your Username", "")
 
-        btn = tk.Button(form, text="BAĞLAN  →", font=("Helvetica", 11, "bold"),
+        btn = tk.Button(form, text="CONNECT  →", font=("Helvetica", 11, "bold"),
                         bg=ACCENT, fg="white", relief="flat", cursor="hand2",
                         activebackground=ACCENT_GLOW, activeforeground="white",
                         command=self._submit)
@@ -181,13 +181,13 @@ class ConnectDialog(tk.Toplevel):
         user = self.user_e.get().strip()
 
         if not user:
-            self.status.config(text="Kullanıcı adı boş olamaz.")
+            self.status.config(text="Username cannot be empty.")
             return
         if not re.match(r"^[a-zA-Z0-9_\-]{2,20}$", user):
-            self.status.config(text="Geçersiz kullanıcı adı (2-20 karakter, harf/rakam/_/-).")
+            self.status.config(text="Invalid username (2-20 chars, letters/digits/_/-).")
             return
 
-        self.status.config(text="Bağlanılıyor...", fg=WARNING)
+        self.status.config(text="Connecting...", fg=WARNING)
         self.update()
 
         mongo = MongoManager(uri, db)
@@ -198,7 +198,7 @@ class ConnectDialog(tk.Toplevel):
             self.destroy()
         else:
             self.status.config(
-                text=f"Bağlantı hatası: {msg[:60]}",
+                text=f"Connection error: {msg[:60]}",
                 fg=DANGER
             )
 
@@ -216,7 +216,7 @@ class MessageBubble(tk.Frame):
         outer = tk.Frame(self, bg=BG_PANEL)
         outer.pack(anchor=side)
 
-        # Kullanıcı adı (karşı taraf için)
+        # Username (for other users)
         if not is_self:
             tk.Label(outer, text=msg["username"],
                      font=("Helvetica", 8, "bold"),
@@ -246,7 +246,7 @@ class ChatApp(tk.Tk):
         self.configure(bg=BG_DARK)
         self.minsize(900, 620)
 
-        # Bağlantı
+        # Connection
         dlg = ConnectDialog(self)
         self.wait_window(dlg)
         if not dlg.result:
@@ -271,7 +271,7 @@ class ChatApp(tk.Tk):
         y = (self.winfo_screenheight() - h) // 2
         self.geometry(f"{w}x{h}+{x}+{y}")
 
-    # ── Arayüz İnşası ────────────────────────────────────────────────────────
+    # ── UI Setup ────────────────────────────────────────────────────────
     def _build_ui(self):
         self.columnconfigure(0, weight=0)
         self.columnconfigure(1, weight=1)
@@ -285,7 +285,7 @@ class ChatApp(tk.Tk):
         sb.grid(row=0, column=0, sticky="nsew")
         sb.grid_propagate(False)
 
-        # Logo / başlık
+        # Logo / header
         logo = tk.Frame(sb, bg=BG_PANEL, pady=16)
         logo.pack(fill="x")
         tk.Label(logo, text="⬡ CHAT", font=("Courier", 15, "bold"),
@@ -293,37 +293,37 @@ class ChatApp(tk.Tk):
         tk.Label(logo, text=f"@{self.username}", font=("Helvetica", 9),
                  bg=BG_PANEL, fg=TEXT_MUTED).pack()
 
-        # Online indikatör
+        # Online indicator
         dot_row = tk.Frame(logo, bg=BG_PANEL)
         dot_row.pack(pady=4)
         tk.Canvas(dot_row, width=10, height=10, bg=BG_PANEL,
                   highlightthickness=0).pack(side="left", padx=4)
-        # çizim
+        # draw
         c = tk.Canvas(dot_row, width=10, height=10, bg=BG_PANEL, highlightthickness=0)
         c.pack(side="left")
         c.create_oval(1, 1, 9, 9, fill=ONLINE_DOT, outline="")
-        tk.Label(dot_row, text="çevrimiçi", font=("Helvetica", 8),
+        tk.Label(dot_row, text="online", font=("Helvetica", 8),
                  bg=BG_PANEL, fg=ONLINE_DOT).pack(side="left")
 
         sep = tk.Frame(sb, bg=BORDER, height=1)
         sep.pack(fill="x", padx=12)
 
-        # Odalar başlığı
+        # Rooms header
         rh = tk.Frame(sb, bg=BG_PANEL, pady=10)
         rh.pack(fill="x", padx=12)
-        tk.Label(rh, text="ODALAR", font=("Helvetica", 8, "bold"),
+        tk.Label(rh, text="ROOMS", font=("Helvetica", 8, "bold"),
                  bg=BG_PANEL, fg=TEXT_MUTED).pack(side="left")
         tk.Button(rh, text="+", font=("Helvetica", 11, "bold"),
                   bg=ACCENT, fg="white", relief="flat",
                   cursor="hand2", activebackground=ACCENT_GLOW,
                   width=2, command=self._new_room).pack(side="right")
 
-        # Oda listesi
+        # Room list
         self.room_list = tk.Frame(sb, bg=BG_PANEL)
         self.room_list.pack(fill="both", expand=True, padx=8)
 
-        # Yenile butonu
-        tk.Button(sb, text="⟳ Yenile", font=("Helvetica", 9),
+        # Refresh button
+        tk.Button(sb, text="⟳ Refresh", font=("Helvetica", 9),
                   bg=BG_INPUT, fg=TEXT_MUTED, relief="flat",
                   cursor="hand2", command=self._load_rooms).pack(
                       fill="x", padx=12, pady=8, ipady=4)
@@ -338,7 +338,7 @@ class ChatApp(tk.Tk):
         self.chat_header = tk.Frame(chat, bg=BG_PANEL, pady=14)
         self.chat_header.grid(row=0, column=0, sticky="ew")
         self.room_label = tk.Label(self.chat_header,
-                                   text="← Bir oda seç",
+                                   text="← Select a room",
                                    font=("Helvetica", 14, "bold"),
                                    bg=BG_PANEL, fg=TEXT_HEADER)
         self.room_label.pack(side="left", padx=20)
@@ -347,7 +347,7 @@ class ChatApp(tk.Tk):
                                   bg=BG_PANEL, fg=TEXT_MUTED)
         self.room_desc.pack(side="left", padx=4)
 
-        # Mesaj alanı (canvas + scrollbar)
+        # Message area (canvas + scrollbar)
         msg_frame = tk.Frame(chat, bg=BG_PANEL)
         msg_frame.grid(row=1, column=0, sticky="nsew")
         msg_frame.rowconfigure(0, weight=1)
@@ -367,7 +367,7 @@ class ChatApp(tk.Tk):
         self.canvas.bind("<Configure>", self._on_canvas_configure)
         self.canvas.bind_all("<MouseWheel>", self._on_mousewheel)
 
-        # Giriş alanı
+        # Input area
         input_bar = tk.Frame(chat, bg=BG_PANEL, pady=12)
         input_bar.grid(row=2, column=0, sticky="ew")
         input_bar.columnconfigure(0, weight=1)
@@ -377,7 +377,7 @@ class ChatApp(tk.Tk):
                                   font=("Helvetica", 12), relief="flat", bd=10)
         self.msg_entry.grid(row=0, column=0, sticky="ew", padx=(16, 8), ipady=8)
         self.msg_entry.bind("<Return>", lambda e: self._send())
-        self.msg_entry.insert(0, "Mesaj yaz...")
+        self.msg_entry.insert(0, "Type a message...")
         self.msg_entry.config(fg=TEXT_MUTED)
         self.msg_entry.bind("<FocusIn>",  self._clear_placeholder)
         self.msg_entry.bind("<FocusOut>", self._add_placeholder)
@@ -390,16 +390,16 @@ class ChatApp(tk.Tk):
 
     # ── Placeholder ─────────────────────────────────────────────────────────
     def _clear_placeholder(self, e):
-        if self.msg_entry.get() == "Mesaj yaz...":
+        if self.msg_entry.get() == "Type a message...":
             self.msg_entry.delete(0, "end")
             self.msg_entry.config(fg=TEXT_PRIMARY)
 
     def _add_placeholder(self, e):
         if not self.msg_entry.get():
-            self.msg_entry.insert(0, "Mesaj yaz...")
+            self.msg_entry.insert(0, "Type a message...")
             self.msg_entry.config(fg=TEXT_MUTED)
 
-    # ── Scroll Yardımcıları ──────────────────────────────────────────────────
+    # ── Scroll Helpers ──────────────────────────────────────────────────
     def _on_frame_configure(self, e):
         self.canvas.configure(scrollregion=self.canvas.bbox("all"))
 
@@ -413,13 +413,13 @@ class ChatApp(tk.Tk):
         self.canvas.update_idletasks()
         self.canvas.yview_moveto(1.0)
 
-    # ── Oda Yönetimi ────────────────────────────────────────────────────────
+    # ── Room Management ────────────────────────────────────────────────────────
     def _load_rooms(self):
         for w in self.room_list.winfo_children():
             w.destroy()
         rooms = self.mongo.get_rooms()
         if not rooms:
-            tk.Label(self.room_list, text="Henüz oda yok.\nYeni oda oluştur →",
+            tk.Label(self.room_list, text="No rooms yet.\nCreate a new room →",
                      font=("Helvetica", 9), bg=BG_PANEL,
                      fg=TEXT_MUTED, justify="center").pack(pady=20)
             return
@@ -441,21 +441,21 @@ class ChatApp(tk.Tk):
         btn.pack(fill="x", pady=2, ipady=6)
 
     def _new_room(self):
-        name = simpledialog.askstring("Yeni Oda", "Oda adı (sadece harf/rakam/_):",
+        name = simpledialog.askstring("New Room", "Room name (letters/digits/_ only):",
                                       parent=self)
         if not name:
             return
         name = name.strip()
         if not re.match(r"^[a-zA-Z0-9_\-]{2,30}$", name):
-            messagebox.showerror("Hata", "Geçersiz oda adı.", parent=self)
+            messagebox.showerror("Error", "Invalid room name.", parent=self)
             return
-        desc = simpledialog.askstring("Açıklama", "Oda açıklaması (opsiyonel):", parent=self) or ""
+        desc = simpledialog.askstring("Description", "Room description (optional):", parent=self) or ""
         ok = self.mongo.create_room(name, desc)
         if ok:
             self._load_rooms()
             self._join_room(name, desc)
         else:
-            messagebox.showerror("Hata", "Bu oda zaten var.", parent=self)
+            messagebox.showerror("Error", "This room already exists.", parent=self)
 
     def _join_room(self, name, desc=""):
         self._polling = False
@@ -464,7 +464,7 @@ class ChatApp(tk.Tk):
         self.room_label.config(text=f"# {name}")
         self.room_desc.config(text=desc)
         self.last_ts = datetime.min
-        self._load_rooms()  # aktif renk güncelle
+        self._load_rooms()  # update active color
         self._load_messages()
         self._start_polling()
 
@@ -490,15 +490,15 @@ class ChatApp(tk.Tk):
 
     def _send(self):
         text = self.msg_entry.get().strip()
-        if not text or text == "Mesaj yaz...":
+        if not text or text == "Type a message...":
             return
         room = self.current_room.get()
         if not room:
-            messagebox.showinfo("Oda Seç", "Önce bir odaya katıl.", parent=self)
+            messagebox.showinfo("Select Room", "Please join a room first.", parent=self)
             return
         self.mongo.send_message(room, self.username, text)
         self.msg_entry.delete(0, "end")
-        # anlık göster
+        # show instantly
         self._load_messages()
 
     # ── Polling (yeni mesajlar) ──────────────────────────────────────────────
@@ -522,7 +522,7 @@ class ChatApp(tk.Tk):
 
     def _on_new_messages(self, msgs):
         for m in msgs:
-            if m["username"] != self.username:  # kendi mesajlarımızı zaten gösteriyoruz
+            if m["username"] != self.username:  # own messages already shown
                 self._add_message(m)
         if msgs:
             self.last_ts = msgs[-1]["timestamp"]
@@ -547,7 +547,7 @@ def apply_style():
     style.map("Vertical.TScrollbar", background=[("active", ACCENT)])
 
 
-# ─── Giriş Noktası ───────────────────────────────────────────────────────────
+# ─── Entry Point ───────────────────────────────────────────────────────────
 if __name__ == "__main__":
     try:
         app = ChatApp()
@@ -559,6 +559,6 @@ if __name__ == "__main__":
             f.write(traceback.format_exc())
         try:
             import tkinter.messagebox as mb
-            mb.showerror("Hata", f"Hata:\n{e}\n\nDetay: hata_log.txt")
+            mb.showerror("Error", f"Error:\n{e}\n\nDetay: hata_log.txt")
         except:
             pass
